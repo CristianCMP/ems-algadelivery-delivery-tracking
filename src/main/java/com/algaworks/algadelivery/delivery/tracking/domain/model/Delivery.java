@@ -29,6 +29,7 @@ public class Delivery extends AbstractAggregateRoot<Delivery> {
 
     private UUID courierId;
 
+    @Enumerated(EnumType.STRING)
     private DeliveryStatus status;
 
     private OffsetDateTime placedAt;
