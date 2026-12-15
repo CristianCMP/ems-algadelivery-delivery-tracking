@@ -10,7 +10,7 @@ test_project:
     - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
       when: always
   script:
-    - de
+    - gradle test --info --stacktrace
   artifacts:
     reports:
       junit: build/test-results/test/TEST-*.xml
