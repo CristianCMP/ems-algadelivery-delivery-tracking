@@ -84,7 +84,7 @@ public class DeliveryPreparationService {
 
     private BigDecimal calculateFee(Double distanceInKm) {
         return new BigDecimal("3")
-                .multiply(new BigDecimal(distanceInKm))
+                .multiply(BigDecimal.valueOf(distanceInKm))
                 .setScale(2, RoundingMode.HALF_EVEN);
     }
 

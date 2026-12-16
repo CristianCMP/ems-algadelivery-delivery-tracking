@@ -3,11 +3,19 @@ plugins {
     id 'idea'
     id 'org.springframework.boot' version '3.5.5'
     id 'io.spring.dependency-management' version '1.1.6'
+    id "org.sonarqube" version "7.6.0.18749"
 }
 
 group = 'com.algaworks.algadelivery'
 version = findProperty('version') ?: 'canary'
 description = 'Delivery-Tracking'
+
+sonar {
+    properties {
+        property "sonar.projectKey", "algadelivery2_ems-algadelivery-delivery-tracking"
+        property "sonar.organization", "algadelivery2"
+    }
+}
 
 java {
     toolchain {
