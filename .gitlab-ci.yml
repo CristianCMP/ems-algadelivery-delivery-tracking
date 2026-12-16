@@ -7,30 +7,14 @@ stages:
   - build_and_push
   - semantic_release
 
-.install-semantic-release-deps: &install_semantic_release_deps
-  - echo "Instalando dependências do Semantic Release..."
-  - apk add --no-cache git
-  - |
-    npm install -g semantic-release@24.0.0 \
-    @semantic-release/commit-analyzer@13.0.0 \
-    @semantic-release/release-notes-generator@14.0.0 \
-    @semantic-release/changelog@6.0.3 \
-    @semantic-release/gitlab@13.1.0 \
-    @semantic-release/exec@6.0.3 \
-    @semantic-release/git@10.0.1 \
-    conventional-changelog-conventionalcommits@8.0.0 \
-    conventional-changelog-cli@5.0.0
-
 .rules-standard: &rules-standard
   - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
     when: always
 
 prepare_version:
-  image: node:22-alpine
+  image: algaworks/devops-semantic-release:v1.0.1
   stage: prepare_version
   rules: *rules-standard
-  before_script:
-    - *install_semantic_release_deps
   script:
     - echo "Preparando a versão do projeto..."
     - semantic-release --dry-run --no-ci
@@ -124,11 +108,9 @@ build_and_push:
     - echo "Imagem Docker enviada com sucesso!"
 
 semantic_release:
-  image: node:22-alpine
+  image: cristianpuhl/devops-semantic-release:v1.0.0
   stage: semantic_release
   rules: *rules-standard
-  before_script:
-    - *install_semantic_release_deps
   script:
     - echo "Executando o Semantic Release..."
     - semantic-release --no-ci
