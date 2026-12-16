@@ -3,6 +3,7 @@ image: gradle:8.8-jdk21-alpine
 stages:
   - test
   - build
+  - image_build_and_push
 
 test_project:
   stage: test
@@ -59,3 +60,31 @@ build_project:
     paths:
       - build/libs/*.jar
     expire_in: 30 minutes
+
+docker_build_and_push:
+  stage: image_build_and_push
+  image: docker:24-cli
+  rules:
+    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
+      when: always
+  services:
+    - name: docker:24-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_VERIFY: 1
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_CERT_PATH: "/certs/client"
+    DOCKER_DRIVER: overlay2
+    DOCKER_ORGANIZATION: algaworks
+    DOCKER_REPOSITORY_NAME: delivery-tracking
+  before_script:
+    - echo "Fazendo login no Docker Hub..."
+    - echo "$DOCKER_SECRET" | docker login -u "$DOCKER_USERNAME" --password-stdin
+    - docker info
+    - docker --version
+  script:
+    - echo "Construindo a imagem Docker..."
+    - docker build -t $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:latest .
+    - echo "Enviando a imagem Docker para o Docker Hub..."
+    - docker push $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:latest
+    - echo "Imagem Docker enviada com sucesso!"
