@@ -7,24 +7,30 @@ stages:
   - build_and_push
   - semantic_release
 
+.install-semantic-release-deps: &install_semantic_release_deps
+  - echo "Instalando dependências do Semantic Release..."
+  - apk add --no-cache git
+  - |
+    npm install -g semantic-release@24.0.0 \
+    @semantic-release/commit-analyzer@13.0.0 \
+    @semantic-release/release-notes-generator@14.0.0 \
+    @semantic-release/changelog@6.0.3 \
+    @semantic-release/gitlab@13.1.0 \
+    @semantic-release/exec@6.0.3 \
+    @semantic-release/git@10.0.1 \
+    conventional-changelog-conventionalcommits@8.0.0 \
+    conventional-changelog-cli@5.0.0
+
+.rules-standard: &rules-standard
+  - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
+    when: always
+
 prepare_version:
   image: node:22-alpine
   stage: prepare_version
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   before_script:
-    - echo "Instalando dependências do Semantic Release..."
-    - apk add --no-cache git
-    - |
-      npm install -g semantic-release@24.0.0 \
-      @semantic-release/commit-analyzer@13.0.0 \
-      @semantic-release/release-notes-generator@14.0.0 \
-      @semantic-release/changelog@6.0.3 \
-      @semantic-release/gitlab@13.1.0 \
-      @semantic-release/exec@6.0.3 \
-      conventional-changelog-conventionalcommits@8.0.0 \
-      conventional-changelog-cli@5.0.0
+    - *install_semantic_release_deps
   script:
     - echo "Preparando a versão do projeto..."
     - semantic-release --dry-run --no-ci
@@ -43,9 +49,7 @@ prepare_version:
 
 test_project:
   stage: test
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   script:
     - gradle test --info --stacktrace
   artifacts:
@@ -61,9 +65,7 @@ test_project:
 test_integration:
   stage: test
   image: alpine:latest
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   services:
     - name: postgres:17.5
       alias: database
@@ -87,9 +89,7 @@ test_integration:
 
 build_project:
   stage: build
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   script:
     - gradle clean bootJar --info --stacktrace -Pversion=${NEXT_VERSION:-canary}
   artifacts:
@@ -100,9 +100,7 @@ build_project:
 build_and_push:
   stage: build_and_push
   image: docker:24-cli
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   services:
     - name: docker:24-dind
   variables:
@@ -128,21 +126,9 @@ build_and_push:
 semantic_release:
   image: node:22-alpine
   stage: semantic_release
-  rules:
-    - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
-      when: always
+  rules: *rules-standard
   before_script:
-    - echo "Instalando dependências do Semantic Release..."
-    - apk add --no-cache git
-    - |
-      npm install -g semantic-release@24.0.0 \
-      @semantic-release/commit-analyzer@13.0.0 \
-      @semantic-release/release-notes-generator@14.0.0 \
-      @semantic-release/changelog@6.0.3 \
-      @semantic-release/gitlab@13.1.0 \
-      @semantic-release/exec@6.0.3 \
-      conventional-changelog-conventionalcommits@8.0.0 \
-      conventional-changelog-cli@5.0.0
+    - *install_semantic_release_deps
   script:
     - echo "Executando o Semantic Release..."
     - semantic-release --no-ci
