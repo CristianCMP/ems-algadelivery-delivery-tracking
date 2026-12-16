@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'com.algaworks.algadelivery'
-version = '0.0.1-SNAPSHOT'
+version = findProperty('version') ?: 'canary'
 description = 'Delivery-Tracking'
 
 java {
@@ -60,5 +60,6 @@ dependencyManagement {
 }
 
 bootJar {
-    archiveFileName = 'delivery-tracking.jar'
+    archiveBaseName = 'delivery-tracking'
+    archiveVersion = "${version}"
 }

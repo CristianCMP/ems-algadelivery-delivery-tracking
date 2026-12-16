@@ -11,7 +11,7 @@ RUN addgroup -S spring && adduser -S spring -G spring && \
 
 WORKDIR /app
 
-COPY build/libs/$JAR_NAME .
+COPY build/libs/*.jar $JAR_NAME
 
 COPY --chmod=777 docker/docker-entrypoint.sh .
 
