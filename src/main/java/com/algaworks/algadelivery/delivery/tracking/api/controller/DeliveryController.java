@@ -15,6 +15,7 @@ import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.UUID;
 
 @RestController
@@ -35,7 +36,7 @@ public class DeliveryController {
 
     @PutMapping("/{deliveryId}")
     public Delivery edit(@PathVariable("deliveryId") UUID deliveryId,
-            @RequestBody @Valid DeliveryInput input) {
+                         @RequestBody @Valid DeliveryInput input) {
         return deliveryPreparationService.edit(deliveryId, input);
     }
 
@@ -48,7 +49,7 @@ public class DeliveryController {
     @GetMapping("/{deliveryId}")
     public Delivery findById(@PathVariable("deliveryId") UUID deliveryId) {
         return deliveryRepository.findById(deliveryId)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @PostMapping("/{deliveryId}/placement")
