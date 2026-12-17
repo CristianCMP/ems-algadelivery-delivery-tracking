@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre-alpine-3.21
+FROM eclipse-temurin:21-jre-alpine-3.23
 
 ENV JAR_NAME=delivery-tracking.jar \
     SERVER_PORT=8080 \
