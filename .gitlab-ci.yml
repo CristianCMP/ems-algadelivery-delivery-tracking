@@ -1,6 +1,7 @@
 image: gradle:8.8-jdk21-alpine
 
 stages:
+  - sonar_scan
   - prepare_version
   - test
   - build
@@ -18,11 +19,20 @@ variables:
   - if: $CI_COMMIT_BRANCH =~ /^(main|develop)$/ && $CI_PIPELINE_SOURCE == "push"
     when: always
 
+sonar_scan:
+  stage: sonar_scan
+  services:
+    - name: docker:24-dind
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"
+      when: always
+  script: gradle sonar --info -Psonar.qualitygate.wait=true
+
 prepare_version:
   image: algaworks/devops-semantic-release:v1.0.1
   stage: prepare_version
   rules: *rules-standard
-  script: 
+  script:
     - echo "Preparando a versão do projeto..."
     - semantic-release --dry-run --no-ci
     - |
@@ -82,7 +92,7 @@ build_and_push:
   script:
     - echo "Construindo a imagem Docker..."
     - docker build -t $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:${NEXT_VERSION:-canary} .
-    - echo "Enviando a imagem Docker para o Docker Hub..."  
+    - echo "Enviando a imagem Docker para o Docker Hub..."
     - docker push $DOCKER_ORGANIZATION/$DOCKER_REPOSITORY_NAME:${NEXT_VERSION:-canary}
     - echo "Imagem Docker enviada com sucesso!"
 
@@ -90,6 +100,6 @@ semantic_release:
   image: cristianpuhl/devops-semantic-release:v1.0.0
   stage: semantic_release
   rules: *rules-standard
-  script: 
+  script:
     - echo "Executando o Semantic Release..."
     - semantic-release --no-ci
