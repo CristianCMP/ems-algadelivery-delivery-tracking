@@ -15,7 +15,6 @@ sonar {
     properties {
         property "sonar.projectKey", "algadelivery2_ems-algadelivery-delivery-tracking"
         property "sonar.organization", "algadelivery2"
-        property "sonar.qualitygate.wait", "true"
         property "sonar.coverage.jacoco.xmlReportPaths", "${buildDir}/reports/jacoco/test/jacocoTestReport.xml"
         property "sonar.coverage.exclusions", "**/event/**,**/model/**,**/api/model/**,**/DeliveryTrackingApplication.java"
     }

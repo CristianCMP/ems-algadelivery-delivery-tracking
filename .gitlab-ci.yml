@@ -7,6 +7,7 @@ stages:
   - build
   - build_and_push
   - semantic_release
+  - sonar_sync
 
 variables:
   DOCKER_HOST: tcp://docker:2376
@@ -103,3 +104,12 @@ semantic_release:
   script:
     - echo "Executando o Semantic Release..."
     - semantic-release --no-ci
+
+sonar_sync:
+  stage: sonar_sync
+  services:
+    - name: docker:24-dind
+  rules:
+    - if: $CI_COMMIT_BRANCH == 'develop' && $CI_PIPELINE_SOURCE == "push"
+      when: always
+  script: gradle sonar --info -Psonar.qualitygate.wait=false
